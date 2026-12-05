@@ -1,0 +1,13 @@
+{
+  "name": "nexusqa-agentic-studio",
+  "version": "4.2.0",
+  "private": true,
+  "description": "Industrial Agentic QA Framework & PWA Studio",
+  "scripts": {
+    "dev": "npx serve .",
+    "deploy": "npx vercel --prod"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.48.0"
+  }
+}

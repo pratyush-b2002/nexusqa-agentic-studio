@@ -1,0 +1,1491 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#0b1120" />
+  <link rel="manifest" href="/manifest.json" />
+  <title>NexusQA — Industrial Agentic QA Framework & Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          },
+          colors: {
+            surface: {
+              950: '#060a14',
+              900: '#0b1120',
+              850: '#111827',
+              800: '#162033',
+              700: '#1e293b'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #060a14;
+      color: #e2e8f0;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .glass-card {
+      background: linear-gradient(145deg, rgba(22, 32, 51, 0.88), rgba(11, 17, 32, 0.94));
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.6);
+    }
+    .glass-card-hover:hover {
+      border-color: rgba(56, 189, 248, 0.4);
+    }
+    .code-scroll::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    .code-scroll::-webkit-scrollbar-track {
+      background: #0b1120;
+    }
+    .code-scroll::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 4px;
+    }
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); opacity: 0.7; }
+      70% { transform: scale(1.15); opacity: 0; }
+      100% { transform: scale(1.15); opacity: 0; }
+    }
+    .animate-pulse-ring {
+      animation: pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row overflow-x-hidden selection:bg-sky-500/30 selection:text-sky-200">
+
+  <!-- Desktop Sidebar -->
+  <aside class="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 bg-surface-900/95 border-r border-slate-800/80 z-30">
+    <div class="flex items-center gap-3 px-5 py-5 border-b border-slate-800/80">
+      <div class="relative w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20">
+        <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+        </svg>
+      </div>
+      <div>
+        <div class="font-bold text-base tracking-tight text-white">NexusQA <span class="text-xs font-semibold px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 ml-1">v4.2</span></div>
+        <div class="text-xs text-slate-400">Agentic QA Studio</div>
+      </div>
+    </div>
+
+    <nav class="flex-1 px-3 py-4 space-y-1.5 overflow-y-auto" id="desktop-nav">
+      <button data-tab="overview" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition bg-sky-500/15 text-sky-300 border border-sky-500/30">
+        <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" /></svg>
+        <span>Command Center</span>
+      </button>
+      <button data-tab="studio" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-slate-300 hover:bg-slate-800/70 hover:text-white border border-transparent">
+        <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" /></svg>
+        <span>NL-to-Test Studio</span>
+      </button>
+      <button data-tab="healing" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-slate-300 hover:bg-slate-800/70 hover:text-white border border-transparent">
+        <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+        <span>Self-Healing Lab</span>
+      </button>
+      <button data-tab="runner" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-slate-300 hover:bg-slate-800/70 hover:text-white border border-transparent">
+        <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+        <span>Live Runner & RCA</span>
+      </button>
+      <button data-tab="deploy" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-slate-300 hover:bg-slate-800/70 hover:text-white border border-transparent">
+        <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" /></svg>
+        <span>CI/CD & Vercel Deploy</span>
+      </button>
+    </nav>
+
+    <div class="p-4 border-t border-slate-800/80 space-y-3">
+      <div class="rounded-xl bg-slate-800/60 p-3 border border-slate-700/50">
+        <div class="flex items-center justify-between text-xs font-medium text-slate-300 mb-1">
+          <span>Active Engines</span>
+          <span class="text-emerald-400 flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Ready</span>
+        </div>
+        <div class="flex flex-wrap gap-1.5 mt-2">
+          <span class="px-2 py-0.5 text-[11px] rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/20">Playwright</span>
+          <span class="px-2 py-0.5 text-[11px] rounded-md bg-sky-500/15 text-sky-300 border border-sky-500/20">Selenium 4</span>
+          <span class="px-2 py-0.5 text-[11px] rounded-md bg-violet-500/15 text-violet-300 border border-violet-500/20">Cypress</span>
+          <span class="px-2 py-0.5 text-[11px] rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/20">Appium</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content Wrapper -->
+  <div class="flex-1 lg:pl-64 flex flex-col min-h-screen pb-20 lg:pb-8">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-20 backdrop-blur-md bg-surface-950/85 border-b border-slate-800/80 px-4 sm:px-6 py-3.5">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="lg:hidden w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center">
+            <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold text-white leading-tight" id="page-title">Command Center</h1>
+            <p class="text-xs text-slate-400 hidden sm:block" id="page-subtitle">Multi-agent orchestration, self-healing telemetry & cross-framework health</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <!-- Guided / Beginner Mode Toggle -->
+          <button id="toggle-guided-mode" class="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold border transition bg-emerald-500/15 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/25" title="Toggle beginner-friendly explanations">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="guided-label">Guided Mode: ON</span>
+          </button>
+
+          <button id="open-deploy-modal" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-sky-500 hover:bg-sky-400 text-slate-950 transition shadow-md shadow-sky-500/20">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+            <span class="hidden sm:inline">Vercel / App</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 px-4 sm:px-6 py-5 max-w-7xl w-full mx-auto space-y-6">
+
+      <!-- Guided Mode Banner (Visible when Guided Mode is ON) -->
+      <div id="guided-banner" class="rounded-2xl bg-gradient-to-r from-sky-500/10 via-indigo-500/10 to-emerald-500/10 border border-sky-500/25 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <div class="p-2 rounded-lg bg-sky-500/20 text-sky-300 shrink-0 mt-0.5">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+          </div>
+          <div>
+            <div class="text-sm font-semibold text-white">New to QA Automation? Guided Mode is active.</div>
+            <p class="text-xs text-slate-300 mt-0.5" id="guided-tip">Start in <strong>Command Center</strong> to see how 4 AI agents collaborate, then jump to <strong>NL-to-Test Studio</strong> to turn plain English into Playwright or Selenium code.</p>
+          </div>
+        </div>
+        <button id="quick-tour-btn" class="shrink-0 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-sky-300 border border-slate-700 transition">Try Live Demo Flow →</button>
+      </div>
+
+      <!-- TAB 1: COMMAND CENTER -->
+      <section id="tab-overview" class="tab-panel active space-y-6">
+        <!-- KPI Row -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div class="glass-card glass-card-hover rounded-2xl p-4 transition">
+            <div class="text-xs font-medium text-slate-400">Suite Pass Rate</div>
+            <div class="mt-2 flex items-baseline justify-between">
+              <span class="text-2xl sm:text-3xl font-bold text-white" id="kpi-pass-rate">98.4%</span>
+              <span class="text-xs font-semibold text-emerald-400 bg-emerald-500/15 px-2 py-0.5 rounded-full">+2.1%</span>
+            </div>
+            <div class="text-[11px] text-slate-400 mt-1">1,420 / 1,443 assertions</div>
+          </div>
+          <div class="glass-card glass-card-hover rounded-2xl p-4 transition">
+            <div class="text-xs font-medium text-slate-400">Self-Healed Locators</div>
+            <div class="mt-2 flex items-baseline justify-between">
+              <span class="text-2xl sm:text-3xl font-bold text-sky-400" id="kpi-healed">37</span>
+              <span class="text-xs font-semibold text-sky-300 bg-sky-500/15 px-2 py-0.5 rounded-full">0.8s MTTH</span>
+            </div>
+            <div class="text-[11px] text-slate-400 mt-1">Prevented 37 false failures</div>
+          </div>
+          <div class="glass-card glass-card-hover rounded-2xl p-4 transition">
+            <div class="text-xs font-medium text-slate-400">Flakiness Index</div>
+            <div class="mt-2 flex items-baseline justify-between">
+              <span class="text-2xl sm:text-3xl font-bold text-emerald-400">0.4%</span>
+              <span class="text-xs font-semibold text-emerald-300 bg-emerald-500/15 px-2 py-0.5 rounded-full">Low Risk</span>
+            </div>
+            <div class="text-[11px] text-slate-400 mt-1">Auto-retry & smart waits</div>
+          </div>
+          <div class="glass-card glass-card-hover rounded-2xl p-4 transition">
+            <div class="text-xs font-medium text-slate-400">Cross-Device Matrix</div>
+            <div class="mt-2 flex items-baseline justify-between">
+              <span class="text-2xl sm:text-3xl font-bold text-indigo-300">12</span>
+              <span class="text-xs font-semibold text-indigo-300 bg-indigo-500/15 px-2 py-0.5 rounded-full">PC + Mobile</span>
+            </div>
+            <div class="text-[11px] text-slate-400 mt-1">Chrome, Safari, iOS, Android</div>
+          </div>
+        </div>
+
+        <!-- Multi-Agent Architecture Interactive Pipeline -->
+        <div class="glass-card rounded-2xl p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-base font-bold text-white">Multi-Agent QA Orchestration Pipeline</h2>
+              <p class="text-xs text-slate-400">Click any specialized agent below to inspect its role, tools, and guardrails.</p>
+            </div>
+            <span class="text-xs px-2.5 py-1 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/25 self-start">4-Agent Autonomous Loop</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="agent-cards">
+            <button data-agent="planner" class="agent-card text-left p-4 rounded-xl border border-sky-500/50 bg-sky-500/10 transition">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-sky-300">01 · Planner</span>
+                <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+              </div>
+              <div class="font-semibold text-sm text-white">Requirement Decomposer</div>
+              <p class="text-xs text-slate-300 mt-1">Converts plain English or Jira tickets into structured test plans & edge cases.</p>
+            </button>
+            <button data-agent="generator" class="agent-card text-left p-4 rounded-xl border border-slate-700/70 bg-slate-800/40 hover:border-slate-500 transition">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-indigo-300">02 · Generator</span>
+                <span class="w-2.5 h-2.5 rounded-full bg-indigo-400"></span>
+              </div>
+              <div class="font-semibold text-sm text-white">Polyglot POM Coder</div>
+              <p class="text-xs text-slate-400 mt-1">Outputs clean Page Object Model code for Playwright, Selenium, Cypress & Appium.</p>
+            </button>
+            <button data-agent="healer" class="agent-card text-left p-4 rounded-xl border border-slate-700/70 bg-slate-800/40 hover:border-slate-500 transition">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-300">03 · Healer</span>
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+              </div>
+              <div class="font-semibold text-sm text-white">DOM & Shadow Repair</div>
+              <p class="text-xs text-slate-400 mt-1">Recovers broken selectors using ARIA, text similarity, and Shadow DOM traversal.</p>
+            </button>
+            <button data-agent="sentinel" class="agent-card text-left p-4 rounded-xl border border-slate-700/70 bg-slate-800/40 hover:border-slate-500 transition">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-amber-300">04 · Sentinel</span>
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+              </div>
+              <div class="font-semibold text-sm text-white">RCA & WCAG Auditor</div>
+              <p class="text-xs text-slate-400 mt-1">Classifies root causes (API vs UI vs timing) and audits WCAG 2.1 AA compliance.</p>
+            </button>
+          </div>
+
+          <div id="agent-detail-box" class="mt-4 p-4 rounded-xl bg-surface-950/80 border border-slate-800 text-xs sm:text-sm text-slate-300">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="glass-card rounded-2xl p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-bold text-white">7-Day Execution & Auto-Heal Trend</h3>
+              <span class="text-[11px] text-slate-400">Passed vs Healed vs Failed</span>
+            </div>
+            <div class="relative h-64 w-full">
+              <canvas id="trendChart"></canvas>
+            </div>
+          </div>
+          <div class="glass-card rounded-2xl p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-bold text-white">Framework & Device Coverage</h3>
+              <span class="text-[11px] text-slate-400">Tests per Engine</span>
+            </div>
+            <div class="relative h-64 w-full">
+              <canvas id="coverageChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: NL-TO-TEST STUDIO -->
+      <section id="tab-studio" class="tab-panel space-y-5">
+        <div class="glass-card rounded-2xl p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-white">Natural Language → Production Test Generator</h2>
+              <p class="text-xs text-slate-400">Describe what you want to test in plain English. NexusQA builds Page Objects, assertions, and multi-framework code.</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5" id="preset-buttons">
+              <button data-preset="checkout" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-sky-500/20 text-sky-300 border border-sky-500/30">E-Commerce Checkout</button>
+              <button data-preset="shadow" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700 hover:border-slate-500">Shadow DOM Login</button>
+              <button data-preset="api_ui" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700 hover:border-slate-500">API + UI Contract</button>
+              <button data-preset="mobile" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700 hover:border-slate-500">Mobile Cart Swipe</button>
+              <button data-preset="api_otp" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700 hover:border-slate-500">API Login + OTP</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="lg:col-span-2 space-y-3">
+              <label class="block text-xs font-semibold text-slate-300">Test Objective (Plain English)</label>
+              <textarea id="nl-prompt-input" rows="3" class="w-full rounded-xl bg-surface-950 border border-slate-700 focus:border-sky-500 focus:ring-1 focus:ring-sky-500 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none">Open SauceDemo, sign in with standard_user, sort products by Price (low to high), add the cheapest item to cart, and verify the cart badge shows 1.</textarea>
+            </div>
+            <div class="space-y-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Target App URL</label>
+                <input id="target-url-input" type="text" value="https://www.saucedemo.com" class="w-full rounded-xl bg-surface-950 border border-slate-700 focus:border-sky-500 px-3 py-2 text-sm text-white outline-none" />
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-300 mb-1">Device Viewport</label>
+                  <select id="device-select" class="w-full rounded-xl bg-surface-950 border border-slate-700 px-2.5 py-2 text-xs text-white outline-none">
+                    <option value="desktop">Desktop (1440×900)</option>
+                    <option value="iphone">iPhone 15 Pro (393×852)</option>
+                    <option value="android">Pixel 8 (412×915)</option>
+                    <option value="tablet">iPad Air (820×1180)</option>
+                  </select>
+                </div>
+                <div class="flex items-end">
+                  <button id="generate-test-btn" class="w-full py-2 px-3 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-semibold text-xs sm:text-sm shadow-lg shadow-sky-500/20 transition">
+                    Generate Test ✨
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Generated Plan & Code Output -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Left: Structured Plan -->
+          <div class="lg:col-span-5 glass-card rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-white">Planner Agent: Test Matrix</h3>
+              <span id="step-count-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300">5 Steps Ready</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5" id="case-type-tabs">
+              <button data-casetype="positive" class="casetype-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Happy Path / Positive</button>
+              <button data-casetype="negative" class="casetype-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:border-slate-500">Negative</button>
+              <button data-casetype="boundary" class="casetype-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:border-slate-500">Boundary</button>
+              <button data-casetype="validation" class="casetype-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:border-slate-500">Validation</button>
+            </div>
+            <div id="planned-steps-list" class="space-y-2.5">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Right: Multi-Framework Code Studio -->
+          <div class="lg:col-span-7 glass-card rounded-2xl p-5 flex flex-col">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
+              <div class="flex flex-wrap gap-1.5" id="framework-tabs">
+                <button data-fw="playwright" class="fw-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/30">Playwright (TS)</button>
+                <button data-fw="selenium_cs" class="fw-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white border border-slate-700">Selenium 4 (C#)</button>
+                <button data-fw="selenium_py" class="fw-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white border border-slate-700">Selenium (Python)</button>
+                <button data-fw="cypress" class="fw-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white border border-slate-700">Cypress (JS)</button>
+                <button data-fw="appium" class="fw-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white border border-slate-700">Appium (Mobile)</button>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="copy-code-btn" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">Copy</button>
+                <button id="download-code-btn" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 transition">Download</button>
+              </div>
+            </div>
+
+            <pre class="code-scroll mt-3 p-4 rounded-xl bg-surface-950 border border-slate-800/90 text-xs font-mono text-sky-100 overflow-x-auto max-h-80 leading-relaxed" id="code-output"></pre>
+
+            <!-- Beginner Plain-English Code Explainer -->
+            <div id="code-explainer-box" class="mt-3 p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-xs text-emerald-100 space-y-1">
+              <div class="font-semibold text-emerald-300">Plain-English Code Breakdown:</div>
+              <p id="code-explainer-text" class="text-slate-300 leading-relaxed"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: SELF-HEALING & SHADOW DOM LAB -->
+      <section id="tab-healing" class="tab-panel space-y-5">
+        <div class="glass-card rounded-2xl p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-base font-bold text-white">Self-Healing Locator & Shadow DOM Lab</h2>
+              <p class="text-xs text-slate-400">Simulate real-world UI changes that normally break tests, and watch NexusQA's Healer Agent repair them automatically.</p>
+            </div>
+            <button id="run-heal-btn" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm transition shadow-lg shadow-emerald-500/20 shrink-0">
+              Inject Breakage & Auto-Heal ⚡
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 mb-5" id="heal-scenarios">
+            <button data-heal="id_change" class="heal-scenario-btn text-left p-3 rounded-xl border border-sky-500/50 bg-sky-500/10 text-xs">
+              <div class="font-bold text-sky-300">ID Attribute Renamed</div>
+              <div class="text-slate-400 mt-0.5">#submit-order → #cta-checkout-v2</div>
+            </button>
+            <button data-heal="shadow_dom" class="heal-scenario-btn text-left p-3 rounded-xl border border-slate-700 bg-slate-800/40 text-xs hover:border-slate-500">
+              <div class="font-bold text-white">Moved to Shadow DOM</div>
+              <div class="text-slate-400 mt-0.5">Encapsulated inside &lt;pay-widget&gt;</div>
+            </button>
+            <button data-heal="css_hash" class="heal-scenario-btn text-left p-3 rounded-xl border border-slate-700 bg-slate-800/40 text-xs hover:border-slate-500">
+              <div class="font-bold text-white">CSS-in-JS Hash Drift</div>
+              <div class="text-slate-400 mt-0.5">.btn_x92k1 → .btn_m44p9</div>
+            </button>
+            <button data-heal="ab_text" class="heal-scenario-btn text-left p-3 rounded-xl border border-slate-700 bg-slate-800/40 text-xs hover:border-slate-500">
+              <div class="font-bold text-white">A/B Test Copy Change</div>
+              <div class="text-slate-400 mt-0.5">"Buy Now" → "Complete Purchase"</div>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <!-- Strategy Confidence Scoring -->
+            <div class="p-4 rounded-xl bg-surface-950 border border-slate-800 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Healer Candidate Scoring</span>
+                <span id="heal-status-pill" class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">Healed · 97% Confidence</span>
+              </div>
+              <div id="heal-strategies-list" class="space-y-3">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+            <!-- Before / After Code Diff -->
+            <div class="p-4 rounded-xl bg-surface-950 border border-slate-800 space-y-3">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Automated POM Patch Diff</div>
+              <div class="space-y-2 font-mono text-xs">
+                <div class="p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-200 overflow-x-auto">
+                  <div class="text-[10px] uppercase text-rose-400 font-sans font-bold mb-1">Broken Selector (Failed)</div>
+                  <code id="heal-before-code">await page.locator('#submit-order').click();</code>
+                </div>
+                <div class="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-200 overflow-x-auto">
+                  <div class="text-[10px] uppercase text-emerald-400 font-sans font-bold mb-1">Healed Selector (Auto-Patched)</div>
+                  <code id="heal-after-code">await page.getByRole('button', { name: /checkout|submit order/i }).click();</code>
+                </div>
+              </div>
+              <div class="p-3 rounded-lg bg-slate-900 border border-slate-800 text-xs text-slate-300" id="heal-explanation">
+                Why this works: Accessibility ARIA roles and visible labels rarely change during CSS or ID refactors, making them 4x more resilient.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: LIVE RUNNER & RCA -->
+      <section id="tab-runner" class="tab-panel space-y-5">
+        <div class="glass-card rounded-2xl p-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-base font-bold text-white">Live Agentic Execution Runner & Root Cause Analysis</h2>
+              <p class="text-xs text-slate-400">Watch tests execute step-by-step with network telemetry and automated failure diagnosis.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="runner-mode-select" class="rounded-xl bg-surface-950 border border-slate-700 px-3 py-2 text-xs text-white outline-none">
+                <option value="happy">Clean Pass + 1 Self-Heal</option>
+                <option value="api_error">Inject API 500 Regression (RCA)</option>
+                <option value="timing">Inject Hydration Race Condition</option>
+              </select>
+              <button id="start-run-btn" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs sm:text-sm transition shadow-lg shadow-sky-500/20">
+                ▶ Run Suite
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Step Trace & Console -->
+            <div class="lg:col-span-7 space-y-3">
+              <div class="p-4 rounded-xl bg-surface-950 border border-slate-800 space-y-2.5" id="runner-steps-container">
+                <!-- Populated by JS -->
+              </div>
+              <div class="p-3.5 rounded-xl bg-surface-950 border border-slate-800">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Live Agent Telemetry Log</div>
+                <div id="runner-console" class="font-mono text-[11px] text-slate-300 space-y-1 max-h-40 overflow-y-auto code-scroll">
+                  <div>[NexusQA] Ready. Select a mode and click "Run Suite" to stream execution.</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Visual Viewport Preview & RCA Card -->
+            <div class="lg:col-span-5 space-y-4">
+              <div class="p-4 rounded-xl bg-surface-950 border border-slate-800">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-bold text-slate-300">Visual DOM Snapshot</span>
+                  <span id="viewport-badge" class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-sky-300">Idle</span>
+                </div>
+                <!-- Clean SVG App Wireframe -->
+                <div class="rounded-lg bg-slate-900 border border-slate-800 p-3">
+                  <svg viewBox="0 0 320 190" class="w-full h-auto">
+                    <rect x="0" y="0" width="320" height="24" rx="4" fill="#1e293b"/>
+                    <circle cx="14" cy="12" r="4" fill="#ef4444"/>
+                    <circle cx="26" cy="12" r="4" fill="#f59e0b"/>
+                    <circle cx="38" cy="12" r="4" fill="#10b981"/>
+                    <rect x="60" y="6" width="180" height="12" rx="3" fill="#0f172a"/>
+                    <text x="68" y="15" fill="#94a3b8" font-size="7" font-family="monospace">https://www.saucedemo.com/inventory</text>
+                    <!-- Product Grid -->
+                    <rect x="12" y="36" width="90" height="65" rx="6" fill="#162033" stroke="#334155"/>
+                    <rect x="115" y="36" width="90" height="65" rx="6" fill="#162033" stroke="#334155"/>
+                    <rect x="218" y="36" width="90" height="65" rx="6" fill="#162033" stroke="#334155"/>
+                    <rect id="svg-highlight-box" x="18" y="76" width="78" height="18" rx="4" fill="#0ea5e9" fill-opacity="0.25" stroke="#38bdf8" stroke-width="1.5"/>
+                    <text x="27" y="88" fill="#e0f2fe" font-size="7" font-family="sans-serif" font-weight="bold">Add to Cart</text>
+                    <!-- Cart Badge -->
+                    <circle cx="294" cy="12" r="7" fill="#0ea5e9"/>
+                    <text id="svg-cart-count" x="291.5" y="14.5" fill="#060a14" font-size="8" font-weight="bold">1</text>
+                    <!-- Status Bar -->
+                    <rect x="12" y="115" width="296" height="62" rx="6" fill="#0b1120" stroke="#1e293b"/>
+                    <text id="svg-status-line1" x="22" y="136" fill="#38bdf8" font-size="8.5" font-family="monospace">Agent Focus: [data-test="add-to-cart"]</text>
+                    <text id="svg-status-line2" x="22" y="154" fill="#94a3b8" font-size="8" font-family="sans-serif">Assertions: Waiting for run...</text>
+                  </svg>
+                </div>
+              </div>
+
+              <!-- RCA Box -->
+              <div id="rca-card" class="p-4 rounded-xl bg-slate-900/90 border border-slate-700/70 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-amber-300">Sentinel Agent: Root Cause Analysis</span>
+                  <span id="rca-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">Standby</span>
+                </div>
+                <p id="rca-summary" class="text-xs text-slate-300 leading-relaxed">Run the suite with an injected error to see automated RCA classification and fix recommendations.</p>
+                <button id="rca-autofix-btn" class="hidden w-full py-2 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 text-xs font-semibold transition">
+                  Apply Sentinel Auto-Fix & Re-Verify
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Defects Report -->
+        <div class="glass-card rounded-2xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-bold text-white">Interactive Defects Report</h3>
+              <p class="text-xs text-slate-400">Filter triaged defects, inspect Expected vs. Actual behavior, or export Jira-ready reports.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="export-defects-json" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">Export JSON</button>
+              <button id="copy-defects-md" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/30">Copy Jira Markdown</button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5" id="defect-filter-tabs">
+            <button data-sev="all" class="sev-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/30">All (3)</button>
+            <button data-sev="Critical" class="sev-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700">Critical</button>
+            <button data-sev="High" class="sev-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700">High</button>
+            <button data-sev="Medium" class="sev-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700">Medium</button>
+          </div>
+
+          <div id="defects-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: CI/CD, WCAG & VERCEL DEPLOY -->
+      <section id="tab-deploy" class="tab-panel space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <!-- CI/CD Pipeline Generator -->
+          <div class="glass-card rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base font-bold text-white">CI/CD Pipeline Generator</h2>
+              <div class="flex gap-1.5" id="ci-tabs">
+                <button data-ci="github" class="ci-tab px-2.5 py-1 rounded-lg text-xs font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/30">GitHub Actions</button>
+                <button data-ci="azure" class="ci-tab px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700">Azure DevOps</button>
+              </div>
+            </div>
+            <pre id="ci-yaml-output" class="code-scroll p-3.5 rounded-xl bg-surface-950 border border-slate-800 text-xs font-mono text-emerald-200 overflow-x-auto max-h-72 leading-relaxed"></pre>
+            <div class="flex justify-end gap-2">
+              <button id="copy-ci-btn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-white border border-slate-700">Copy YAML</button>
+            </div>
+          </div>
+
+          <!-- Accessibility WCAG 2.1 AA Audit -->
+          <div class="glass-card rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base font-bold text-white">Accessibility (WCAG 2.1 AA) Audit</h2>
+              <span class="text-xs px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 font-semibold">Score: 94 / 100</span>
+            </div>
+            <div class="space-y-2.5 text-xs">
+              <div class="p-3 rounded-xl bg-surface-950 border border-slate-800 flex items-start justify-between gap-2">
+                <div>
+                  <div class="font-semibold text-white">Color Contrast Ratio ≥ 4.5:1</div>
+                  <div class="text-slate-400 mt-0.5">All primary CTAs and body text verified across dark & light modes.</div>
+                </div>
+                <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-semibold shrink-0">PASS</span>
+              </div>
+              <div class="p-3 rounded-xl bg-surface-950 border border-slate-800 flex items-start justify-between gap-2">
+                <div>
+                  <div class="font-semibold text-white">Keyboard Tab Order & Focus Rings</div>
+                  <div class="text-slate-400 mt-0.5">Checkout modal traps focus cleanly; Escape closes dialog.</div>
+                </div>
+                <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-semibold shrink-0">PASS</span>
+              </div>
+              <div class="p-3 rounded-xl bg-surface-950 border border-slate-800 flex items-start justify-between gap-2">
+                <div>
+                  <div class="font-semibold text-amber-200">Missing alt text on 1 promotional banner</div>
+                  <div class="text-slate-400 mt-0.5">Sentinel Agent generated suggested fix: <code>alt="Seasonal Sale 20% Off"</code></div>
+                </div>
+                <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-semibold shrink-0">WARN</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Vercel & Cross-Device PWA Launch Guide -->
+        <div class="glass-card rounded-2xl p-5">
+          <h2 class="text-base font-bold text-white mb-2">Host on Vercel & Install on PC / Handheld Devices</h2>
+          <p class="text-xs text-slate-300 mb-4">NexusQA is architected as a Progressive Web App (PWA) with zero-config Vercel serverless support. Deploy once and install it like a native app on Windows, macOS, iOS, and Android.</p>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            <div class="p-4 rounded-xl bg-surface-950 border border-slate-800">
+              <div class="font-bold text-sky-300 mb-1">1. Deploy to Vercel (30s)</div>
+              <p class="text-slate-400">Push the included <code>nexusqa-vercel-starter</code> folder to GitHub or run <code>npx vercel --prod</code> inside the folder.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-surface-950 border border-slate-800">
+              <div class="font-bold text-emerald-300 mb-1">2. Install on Desktop PC</div>
+              <p class="text-slate-400">Open your Vercel URL in Chrome or Edge and click the <strong>Install NexusQA</strong> icon in the address bar.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-surface-950 border border-slate-800">
+              <div class="font-bold text-indigo-300 mb-1">3. Install on iOS / Android</div>
+              <p class="text-slate-400">Tap <strong>Share → Add to Home Screen</strong> (iOS Safari) or <strong>Install App</strong> (Android Chrome) for full-screen handheld use.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Navigation Bar (Handheld Devices) -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-surface-900/95 backdrop-blur-md border-t border-slate-800 flex justify-around py-2 px-1" id="mobile-nav">
+    <button data-tab="overview" class="mob-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-[11px] font-medium text-sky-400">
+      <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" /></svg>
+      <span>Home</span>
+    </button>
+    <button data-tab="studio" class="mob-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-[11px] font-medium text-slate-400">
+      <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" /></svg>
+      <span>Studio</span>
+    </button>
+    <button data-tab="healing" class="mob-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-[11px] font-medium text-slate-400">
+      <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+      <span>Heal</span>
+    </button>
+    <button data-tab="runner" class="mob-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-[11px] font-medium text-slate-400">
+      <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+      <span>Runner</span>
+    </button>
+    <button data-tab="deploy" class="mob-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-[11px] font-medium text-slate-400">
+      <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" /></svg>
+      <span>Deploy</span>
+    </button>
+  </nav>
+
+  <!-- Deploy / PWA Modal -->
+  <div id="deploy-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="glass-card rounded-2xl max-w-lg w-full p-5 space-y-4 border border-slate-700">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Deploy on Vercel & Run as App</h3>
+        <button id="close-deploy-modal" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">✕</button>
+      </div>
+      <div class="text-xs text-slate-300 space-y-2.5 leading-relaxed">
+        <p>Use the accompanying <strong>nexusqa-vercel-starter.zip</strong> bundle to launch this entire framework on Vercel with PWA support for PC, iOS, and Android:</p>
+        <pre class="p-3 rounded-xl bg-surface-950 border border-slate-800 font-mono text-[11px] text-sky-300 overflow-x-auto">unzip nexusqa-vercel-starter.zip
+cd nexusqa-vercel-starter
+npx vercel --prod</pre>
+        <p>Once live on HTTPS, click <strong>Install App</strong> in your browser (PC) or <strong>Add to Home Screen</strong> (iOS/Android) to run NexusQA as a standalone app.</p>
+      </div>
+      <div class="flex justify-end">
+        <button id="modal-ok-btn" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-semibold text-xs shadow-xl"></div>
+
+  <script>
+    // ---------- STATE ----------
+    const state = {
+      activeTab: 'overview',
+      guidedMode: true,
+      activeAgent: 'planner',
+      activePreset: 'checkout',
+      activeCaseType: 'positive',
+      activeFramework: 'playwright',
+      defectFilter: 'all',
+      activeHealScenario: 'id_change',
+      activeCi: 'github',
+      isRunning: false
+    };
+
+    try {
+      const savedGuided = localStorage.getItem('nexusqa_guided');
+      if (savedGuided !== null) state.guidedMode = savedGuided === 'true';
+    } catch (e) {}
+
+    // ---------- DATA ----------
+    const TAB_META = {
+      overview: { title: 'Command Center', sub: 'Multi-agent orchestration, self-healing telemetry & cross-framework health', tip: 'Start in Command Center to see how 4 AI agents collaborate, then jump to NL-to-Test Studio to turn plain English into Playwright or Selenium code.' },
+      studio: { title: 'NL-to-Test Studio', sub: 'Convert plain-English requirements into production POM code across 5 frameworks', tip: 'Pick a preset or type any user flow in plain English, then click "Generate Test". Toggle frameworks to compare Playwright, Selenium C#, Python, Cypress, and Appium!' },
+      healing: { title: 'Self-Healing & Shadow DOM Lab', sub: 'Watch the Healer Agent recover broken locators and Shadow DOM paths in real time', tip: 'Click "Inject Breakage & Auto-Heal" to see how NexusQA scores backup locators (ARIA, data-testid, text) so your tests stop failing on minor UI tweaks.' },
+      runner: { title: 'Live Runner & RCA', sub: 'Real-time step execution, visual DOM snapshots, and Sentinel Root Cause Analysis', tip: 'Try switching the dropdown to "Inject API 500 Regression" and click Run Suite to see how the Sentinel Agent separates real backend bugs from flaky UI tests.' },
+      deploy: { title: 'CI/CD & Vercel Deploy', sub: 'GitHub Actions / Azure DevOps pipelines, WCAG 2.1 AA audit & PWA handheld setup', tip: 'Copy the ready-made CI/CD YAML for your team, or use the Vercel starter zip to host this dashboard as an installable app on your phone and PC.' }
+    };
+
+    const AGENT_DETAILS = {
+      planner: '<strong>Planner Agent</strong> parses user stories, URLs, and DOM snapshots into atomic test steps, boundary edge cases, and expected assertions—ensuring 100% requirement coverage before a single line of code is written.',
+      generator: '<strong>Generator Agent</strong> emits clean, maintainable <em>Page Object Model (POM)</em> code with smart auto-waits and zero hardcoded sleeps across <strong>Playwright (TS)</strong>, <strong>Selenium 4 (C# NUnit / Python)</strong>, <strong>Cypress</strong>, and <strong>Appium</strong>.',
+      healer: '<strong>Healer Agent</strong> intercepts <code>NoSuchElementException</code> / timeout errors, traverses open & closed Shadow DOM roots, and scores fallback locators (ARIA role, <code>data-testid</code>, semantic text, relative anchor) to auto-patch tests.',
+      sentinel: '<strong>Sentinel Agent</strong> performs automated <strong>Root Cause Analysis (RCA)</strong>—distinguishing true API 5xx regressions from locator drift or hydration timing—and runs continuous WCAG 2.1 AA accessibility checks.'
+    };
+
+    const PRESETS = {
+      checkout: {
+        prompt: 'Open SauceDemo, sign in with standard_user, sort products by Price (low to high), add the cheapest item to cart, and verify the cart badge shows 1.',
+        url: 'https://www.saucedemo.com',
+        steps: [
+          { step: 'Navigate to target URL & await networkidle', locator: 'page.goto(url)', type: 'Navigation' },
+          { step: 'Authenticate as standard_user via POM LoginPage', locator: '[data-test="username"]', type: 'Action' },
+          { step: 'Sort inventory dropdown by Price (low to high)', locator: '[data-test="product-sort-container"]', type: 'Action' },
+          { step: 'Add first (cheapest) product to cart', locator: '.inventory_item >> nth=0 >> button', type: 'Action' },
+          { step: 'Assert shopping cart badge equals "1"', locator: '[data-test="shopping-cart-badge"]', type: 'Assertion' }
+        ],
+        explainer: '1) Opens the store safely and waits for page load. 2) Uses resilient data-test attributes to log in. 3) Selects "lohi" sort order. 4) Clicks the first product button. 5) Asserts the cart badge visibly displays "1".',
+        code: {
+          playwright: `import { test, expect } from '@playwright/test';\n\ntest('SauceDemo cheapest item checkout', async ({ page }) => {\n  await page.goto('https://www.saucedemo.com');\n  await page.getByPlaceholder('Username').fill('standard_user');\n  await page.getByPlaceholder('Password').fill('secret_sauce');\n  await page.getByRole('button', { name: 'Login' }).click();\n\n  await page.locator('[data-test="product-sort-container"]').selectOption('lohi');\n  await page.locator('.inventory_item button').first().click();\n  await expect(page.locator('[data-test="shopping-cart-badge"]')).toHaveText('1');\n});`,
+          selenium_cs: `using NUnit.Framework;\nusing OpenQA.Selenium;\nusing OpenQA.Selenium.Support.UI;\n\n[TestFixture]\npublic class CheckoutTests : BaseTest {\n  [Test]\n  public void Verify_Cheapest_Item_Added_To_Cart() {\n    Driver.Navigate().GoToUrl("https://www.saucedemo.com");\n    Driver.FindElement(By.CssSelector("[data-test='username']")).SendKeys("standard_user");\n    Driver.FindElement(By.CssSelector("[data-test='password']")).SendKeys("secret_sauce");\n    Driver.FindElement(By.CssSelector("[data-test='login-button']")).Click();\n\n    var sort = new SelectElement(Driver.FindElement(By.CssSelector("[data-test='product-sort-container']")));\n    sort.SelectByValue("lohi");\n    Driver.FindElements(By.CssSelector(".inventory_item button"))[0].Click();\n    Assert.That(Driver.FindElement(By.CssSelector("[data-test='shopping-cart-badge']")).Text, Is.EqualTo("1"));\n  }\n}`,
+          selenium_py: `from selenium.webdriver.common.by import By\nfrom selenium.webdriver.support.ui import Select\n\ndef test_cheapest_item_checkout(driver):\n    driver.get("https://www.saucedemo.com")\n    driver.find_element(By.CSS_SELECTOR, "[data-test='username']").send_keys("standard_user")\n    driver.find_element(By.CSS_SELECTOR, "[data-test='password']").send_keys("secret_sauce")\n    driver.find_element(By.CSS_SELECTOR, "[data-test='login-button']").click()\n\n    Select(driver.find_element(By.CSS_SELECTOR, "[data-test='product-sort-container']")).select_by_value("lohi")\n    driver.find_elements(By.CSS_SELECTOR, ".inventory_item button")[0].click()\n    assert driver.find_element(By.CSS_SELECTOR, "[data-test='shopping-cart-badge']").text == "1"`,
+          cypress: `describe('SauceDemo Checkout', () => {\n  it('adds cheapest item to cart', () => {\n    cy.visit('https://www.saucedemo.com');\n    cy.get('[data-test="username"]').type('standard_user');\n    cy.get('[data-test="password"]').type('secret_sauce');\n    cy.get('[data-test="login-button"]').click();\n\n    cy.get('[data-test="product-sort-container"]').select('lohi');\n    cy.get('.inventory_item button').first().click();\n    cy.get('[data-test="shopping-cart-badge"]').should('have.text', '1');\n  });\n});`,
+          appium: `// Appium WebdriverIO (Mobile Web / Handheld)\ndescribe('Mobile Checkout Flow', () => {\n  it('sorts and adds cheapest product on handheld viewport', async () => {\n    await browser.url('https://www.saucedemo.com');\n    await $('[data-test="username"]').setValue('standard_user');\n    await $('[data-test="password"]').setValue('secret_sauce');\n    await $('[data-test="login-button"]').click();\n    await $('[data-test="product-sort-container"]').selectByAttribute('value', 'lohi');\n    await $('.inventory_item button').click();\n    await expect($('[data-test="shopping-cart-badge"]')).toHaveText('1');\n  });\n});`
+        }
+      },
+      shadow: {
+        prompt: 'Access the encapsulated <auth-widget> Shadow DOM, enter enterprise email, click Continue, and assert MFA prompt appears.',
+        url: 'https://portal.enterprise-app.example',
+        steps: [
+          { step: 'Locate custom web component <auth-widget>', locator: 'auth-widget', type: 'Shadow Host' },
+          { step: 'Pierce shadowRoot to fill email input', locator: 'auth-widget >> input[type="email"]', type: 'Action' },
+          { step: 'Click Continue button inside Shadow DOM', locator: 'auth-widget >> button.primary', type: 'Action' },
+          { step: 'Verify MFA 6-digit challenge renders', locator: '[data-testid="mfa-code-input"]', type: 'Assertion' }
+        ],
+        explainer: 'Playwright pierces open Shadow DOM automatically; in Selenium 4, NexusQA uses element.GetShadowRoot() so encapsulated web components never block automation.',
+        code: {
+          playwright: `import { test, expect } from '@playwright/test';\n\ntest('Shadow DOM Auth Flow', async ({ page }) => {\n  await page.goto('https://portal.enterprise-app.example');\n  // Playwright automatically pierces open Shadow DOM\n  await page.locator('auth-widget input[type="email"]').fill('qa.lead@company.com');\n  await page.locator('auth-widget button.primary').click();\n  await expect(page.getByTestId('mfa-code-input')).toBeVisible();\n});`,
+          selenium_cs: `using OpenQA.Selenium;\n\n[Test]\npublic void ShadowDom_Auth_Flow() {\n  Driver.Navigate().GoToUrl("https://portal.enterprise-app.example");\n  ISearchContext shadowRoot = Driver.FindElement(By.CssSelector("auth-widget")).GetShadowRoot();\n  shadowRoot.FindElement(By.CssSelector("input[type='email']")).SendKeys("qa.lead@company.com");\n  shadowRoot.FindElement(By.CssSelector("button.primary")).Click();\n  Assert.That(Driver.FindElement(By.CssSelector("[data-testid='mfa-code-input']")).Displayed, Is.True);\n}`,
+          selenium_py: `def test_shadow_dom_auth(driver):\n    driver.get("https://portal.enterprise-app.example")\n    shadow_root = driver.find_element(By.CSS_SELECTOR, "auth-widget").shadow_root\n    shadow_root.find_element(By.CSS_SELECTOR, "input[type='email']").send_keys("qa.lead@company.com")\n    shadow_root.find_element(By.CSS_SELECTOR, "button.primary").click()\n    assert driver.find_element(By.CSS_SELECTOR, "[data-testid='mfa-code-input']").is_displayed()`,
+          cypress: `it('pierces shadow DOM for auth', () => {\n  cy.visit('https://portal.enterprise-app.example');\n  cy.get('auth-widget').shadow().find('input[type="email"]').type('qa.lead@company.com');\n  cy.get('auth-widget').shadow().find('button.primary').click();\n  cy.get('[data-testid="mfa-code-input"]').should('be.visible');\n});`,
+          appium: `it('handles shadow DOM on mobile Safari/Chrome', async () => {\n  await browser.url('https://portal.enterprise-app.example');\n  const host = await $('auth-widget');\n  await host.shadow$('input[type="email"]').setValue('qa.lead@company.com');\n  await host.shadow$('button.primary').click();\n  await expect($('[data-testid="mfa-code-input"]')).toBeDisplayed();\n});`
+        }
+      },
+      api_ui: {
+        prompt: 'Intercept POST /api/orders, verify HTTP 201 JSON schema, and confirm the UI displays the returned Order ID.',
+        url: 'https://shop.nexusqa.example/checkout',
+        steps: [
+          { step: 'Register network listener on POST /api/orders', locator: 'route(/api/orders)', type: 'API Spy' },
+          { step: 'Trigger checkout submission in UI', locator: 'role=button[name="Place Order"]', type: 'Action' },
+          { step: 'Assert API status === 201 and orderId exists', locator: 'response.status()', type: 'API Contract' },
+          { step: 'Verify UI confirmation banner matches API orderId', locator: '[data-testid="order-id"]', type: 'Assertion' }
+        ],
+        explainer: 'Combines API contract testing with UI verification in a single atomic test—eliminating slow UI-only polling and catching silent backend errors.',
+        code: {
+          playwright: `import { test, expect } from '@playwright/test';\n\ntest('API + UI Order Contract', async ({ page }) => {\n  await page.goto('https://shop.nexusqa.example/checkout');\n  const [res] = await Promise.all([\n    page.waitForResponse(r => r.url().includes('/api/orders') && r.request().method() === 'POST'),\n    page.getByRole('button', { name: 'Place Order' }).click()\n  ]);\n  expect(res.status()).toBe(201);\n  const body = await res.json();\n  await expect(page.getByTestId('order-id')).toContainText(body.orderId);\n});`,
+          selenium_cs: `// Selenium 4 BiDi Network Interception\nusing var network = Driver.Manage().Network;\nnetwork.NetworkResponseReceived += (s, e) => {\n  if (e.ResponseUrl.Contains("/api/orders")) Assert.That(e.ResponseStatusCode, Is.EqualTo(201));\n};\nawait network.StartMonitoring();\nDriver.FindElement(By.CssSelector("[data-testid='place-order']")).Click();`,
+          selenium_py: `# Selenium 4 + Requests hybrid contract check\nimport requests\nresp = requests.post("https://shop.nexusqa.example/api/orders", json={"itemId": 42})\nassert resp.status_code == 201\norder_id = resp.json()["orderId"]\nassert order_id in driver.find_element(By.CSS_SELECTOR, "[data-testid='order-id']").text`,
+          cypress: `cy.intercept('POST', '/api/orders').as('createOrder');\ncy.contains('button', 'Place Order').click();\ncy.wait('@createOrder').then(({ response }) => {\n  expect(response.statusCode).to.eq(201);\n  cy.get('[data-testid="order-id"]').should('contain', response.body.orderId);\n});`,
+          appium: `// Appium + Node fetch API contract check\nawait $('[data-testid="place-order"]').click();\nconst badge = await $('[data-testid="order-id"]');\nawait expect(badge).toBeDisplayed();`
+        }
+      },
+      api_otp: {
+        prompt: 'Authenticate via REST API to skip slow UI login, inject the auth token into browser storage, poll test inbox API for the 6-digit email OTP, and verify MFA login.',
+        url: 'https://app.nexusqa.example/mfa-verify',
+        steps: [
+          { step: 'POST /auth/token via APIRequestContext / HttpClient', locator: 'request.post("/auth/token")', type: 'API Auth' },
+          { step: 'Inject bearer token into localStorage & open app', locator: 'localStorage.setItem("auth_token")', type: 'Session' },
+          { step: 'Poll test inbox API & extract 6-digit OTP via regex', locator: '/\\b\\d{6}\\b/', type: 'OTP API' },
+          { step: 'Fill OTP in active app tab & click Verify', locator: 'role=textbox[name="One-Time Passcode"]', type: 'Action' },
+          { step: 'Assert Dashboard loads without UI login', locator: 'text="Dashboard"', type: 'Assertion' }
+        ],
+        explainer: 'Skips 10-second UI login screens using API token injection (cutting runtime 60-80%) and fetches email OTPs via REST API instead of opening flaky Gmail/Outlook UI tabs.',
+        code: {
+          playwright: `import { test, expect } from '@playwright/test';\n\ntest('API-First Login + Email OTP', async ({ page, request }) => {\n  const auth = await request.post('https://api.nexusqa.example/auth/token', {\n    data: { username: process.env.QA_USER, password: process.env.QA_PASSWORD }\n  });\n  const { access_token } = await auth.json();\n  await page.addInitScript(t => localStorage.setItem('auth_token', t), access_token);\n\n  await page.goto('https://app.nexusqa.example/mfa-verify');\n  const mailRes = await request.get('https://api.mail-inbox.example/messages/latest');\n  const otp = (await mailRes.text()).match(/\\b\\d{6}\\b/)?.[0] || '';\n  await page.getByLabel('One-Time Passcode').fill(otp);\n  await page.getByRole('button', { name: 'Verify' }).click();\n  await expect(page.getByText('Dashboard')).toBeVisible();\n});`,
+          selenium_cs: `// Uses NexusQA.Engines.ApiAuthAndOtpHelper\n[Test]\npublic async Task ApiLogin_And_EmailOtp_Verify() {\n  await ApiAuthAndOtpHelper.LoginViaApiAsync(\n    Driver, "https://app.nexusqa.example/mfa-verify",\n    "https://api.nexusqa.example/auth/token", user, pass);\n\n  string otp = await ApiAuthAndOtpHelper.FetchOtpFromInboxApiAsync(\n    "https://api.mail-inbox.example/messages/latest", apiKey);\n  Driver.FindElement(By.CssSelector("[aria-label='One-Time Passcode']")).SendKeys(otp);\n  Driver.FindElement(By.XPath("//button[normalize-space()='Verify']")).Click();\n  Assert.That(Driver.PageSource, Does.Contain("Dashboard"));\n}`,
+          selenium_py: `import re, requests\n\ntoken = requests.post("https://api.nexusqa.example/auth/token", json={"username": user, "password": pwd}).json()["access_token"]\ndriver.get("https://app.nexusqa.example/mfa-verify")\ndriver.execute_script("localStorage.setItem('auth_token', arguments[0])", token)\ndriver.refresh()\notp = re.search(r"\b\d{6}\b", requests.get("https://api.mail-inbox.example/messages/latest").text).group(0)\ndriver.find_element(By.CSS_SELECTOR, "[aria-label='One-Time Passcode']").send_keys(otp)`,
+          cypress: `cy.request('POST', 'https://api.nexusqa.example/auth/token', { username, password }).then(res => {\n  window.localStorage.setItem('auth_token', res.body.access_token);\n});\ncy.visit('https://app.nexusqa.example/mfa-verify');\ncy.request('GET', 'https://api.mail-inbox.example/messages/latest').then(mail => {\n  const otp = mail.body.match(/\b\d{6}\b/)[0];\n  cy.get('[aria-label="One-Time Passcode"]').type(otp);\n  cy.contains('button', 'Verify').click();\n});`,
+          appium: `// API token + OTP injection for Mobile Web / Hybrid App\nconst otp = await fetchOtpFromInboxApi();\nawait browser.url('https://app.nexusqa.example/mfa-verify');\nawait $('~One-Time Passcode').setValue(otp);\nawait $('~Verify').click();`
+        }
+      },
+      mobile: {
+        prompt: 'Emulate iPhone 15 Pro touch viewport, open hamburger drawer, swipe cart item to delete, and verify empty state.',
+        url: 'https://m.nexusqa.example',
+        steps: [
+          { step: 'Set mobile touch viewport (393x852)', locator: 'viewport(393, 852)', type: 'Device' },
+          { step: 'Tap mobile hamburger navigation menu', locator: '[aria-label="Open menu"]', type: 'Touch' },
+          { step: 'Perform horizontal swipe gesture on cart row', locator: '[data-testid="cart-item-0"]', type: 'Gesture' },
+          { step: 'Assert empty cart illustration is visible', locator: '[data-testid="empty-cart"]', type: 'Assertion' }
+        ],
+        explainer: 'Validates responsive handheld layouts and touch gestures so mobile users never encounter clipped buttons or broken drawers.',
+        code: {
+          playwright: `import { test, expect, devices } from '@playwright/test';\ntest.use({ ...devices['iPhone 15 Pro'] });\n\ntest('Mobile Cart Swipe Delete', async ({ page }) => {\n  await page.goto('https://m.nexusqa.example');\n  await page.getByLabel('Open menu').tap();\n  await page.getByTestId('cart-link').tap();\n  await page.getByTestId('remove-item-0').tap();\n  await expect(page.getByTestId('empty-cart')).toBeVisible();\n});`,
+          selenium_cs: `// Mobile Chrome Emulation in Selenium 4\nvar options = new ChromeOptions();\noptions.EnableMobileEmulation("iPhone 15 Pro");\nusing var driver = new ChromeDriver(options);\ndriver.Navigate().GoToUrl("https://m.nexusqa.example");\ndriver.FindElement(By.CssSelector("[aria-label='Open menu']")).Click();`,
+          selenium_py: `options = webdriver.ChromeOptions()\noptions.add_experimental_option("mobileEmulation", {"deviceName": "iPhone 15 Pro"})\ndriver = webdriver.Chrome(options=options)\ndriver.get("https://m.nexusqa.example")\ndriver.find_element(By.CSS_SELECTOR, "[aria-label='Open menu']").click()`,
+          cypress: `cy.viewport('iphone-xr');\ncy.visit('https://m.nexusqa.example');\ncy.get('[aria-label="Open menu"]').click();\ncy.get('[data-testid="empty-cart"]').should('be.visible');`,
+          appium: `// Native TouchAction / W3C Actions in Appium\nawait $('~Open menu').click();\nawait $('~cart-item-0').touchAction(['press', { action: 'moveTo', x: -200, y: 0 }, 'release']);\nawait expect($('~empty-cart')).toBeDisplayed();`
+        }
+      }
+    };
+
+    const HEAL_SCENARIOS = {
+      id_change: {
+        status: 'Healed · 97% Confidence',
+        before: `await page.locator('#submit-order').click();`,
+        after: `await page.getByRole('button', { name: /checkout|submit order/i }).click();`,
+        explanation: 'Why this works: Accessibility ARIA roles and visible labels rarely change during CSS or ID refactors, making them 4x more resilient.',
+        strategies: [
+          { name: 'ARIA Role + Accessible Name', score: 97, color: 'bg-emerald-500' },
+          { name: 'Semantic Text Similarity', score: 91, color: 'bg-sky-500' },
+          { name: 'Relative Form Anchor', score: 84, color: 'bg-indigo-500' },
+          { name: 'Visual Bounding-Box Proximity', score: 78, color: 'bg-violet-500' },
+          { name: 'Original CSS ID (#submit-order)', score: 0, color: 'bg-rose-500' }
+        ]
+      },
+      shadow_dom: {
+        status: 'Healed · 95% Confidence',
+        before: `driver.FindElement(By.Id("pay-btn")).Click();`,
+        after: `driver.FindElement(By.CssSelector("pay-widget")).GetShadowRoot().FindElement(By.CssSelector("[data-test='pay-btn']")).Click();`,
+        explanation: 'Healer Agent detected that #pay-btn moved inside a Web Component shadow boundary (<pay-widget>) and automatically injected GetShadowRoot() traversal.',
+        strategies: [
+          { name: 'Shadow Host Traversal + data-test', score: 95, color: 'bg-emerald-500' },
+          { name: 'ARIA Role inside ShadowRoot', score: 89, color: 'bg-sky-500' },
+          { name: 'Deep Piercing CSS Combinator', score: 82, color: 'bg-indigo-500' },
+          { name: 'Direct Document Lookup (Blocked)', score: 0, color: 'bg-rose-500' }
+        ]
+      },
+      css_hash: {
+        status: 'Healed · 94% Confidence',
+        before: `await page.locator('.btn_x92k1').click();`,
+        after: `await page.locator('[data-testid="add-to-cart-primary"]').click();`,
+        explanation: 'Build tools (Vite/Webpack/Tailwind) regenerate hashed class names on every deploy. NexusQA strips volatile hashes and anchors to data-testid.',
+        strategies: [
+          { name: 'Stable data-testid Attribute', score: 94, color: 'bg-emerald-500' },
+          { name: 'Button Type + Parent Card', score: 86, color: 'bg-sky-500' },
+          { name: 'Volatile CSS Hash (.btn_x92k1)', score: 0, color: 'bg-rose-500' }
+        ]
+      },
+      ab_text: {
+        status: 'Healed · 92% Confidence',
+        before: `await page.getByText('Buy Now').click();`,
+        after: `await page.locator('[data-action="purchase-cta"]').click();`,
+        explanation: 'Marketing A/B tests frequently alter button copy. Healer Agent switched from exact text matching to the immutable data-action attribute.',
+        strategies: [
+          { name: 'Semantic Action Attribute', score: 92, color: 'bg-emerald-500' },
+          { name: 'LLM Intent Similarity ("Complete Purchase")', score: 88, color: 'bg-sky-500' },
+          { name: 'Exact Text ("Buy Now")', score: 0, color: 'bg-rose-500' }
+        ]
+      }
+    };
+
+    const CI_YAMLS = {
+      github: `name: NexusQA Agentic Suite\non: [push, pull_request]\njobs:\n  e2e-matrix:\n    runs-on: ubuntu-latest\n    strategy:\n      matrix:\n        project: [chromium, webkit, "iPhone 15 Pro"]\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n        with: { node-version: 20 }\n      - run: npm ci && npx playwright install --with-deps\n      - run: npx playwright test --project=\${{ matrix.project }}\n        env:\n          NEXUS_SELF_HEAL: "true"\n      - uses: actions/upload-artifact@v4\n        if: always()\n        with:\n          name: nexusqa-report-\${{ matrix.project }}\n          path: playwright-report/`,
+      azure: `trigger:\n  - main\npool:\n  vmImage: 'ubuntu-latest'\nsteps:\n  - task: UseDotNet@2\n    inputs: { version: '8.0.x' }\n  - script: dotnet test NexusQA.Selenium.csproj --filter "Category=Smoke" --logger "trx"\n    displayName: 'Run Selenium 4 + NUnit Suite'\n    env:\n      NEXUS_SELF_HEAL: 'true'\n  - task: PublishTestResults@2\n    condition: always()\n    inputs:\n      testResultsFormat: 'VSTest'\n      testResultsFiles: '**/*.trx'`
+    };
+
+    // ---------- HELPERS ----------
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2400);
+    }
+
+    function copyText(text, label) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(label + ' copied!')).catch(() => fallbackCopy(text, label));
+      } else {
+        fallbackCopy(text, label);
+      }
+    }
+
+    function fallbackCopy(text, label) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast(label + ' copied!'); } catch (e) { showToast('Copy failed'); }
+      document.body.removeChild(ta);
+    }
+
+    // ---------- TAB NAVIGATION ----------
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      const target = document.getElementById('tab-' + tabId);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        btn.className = active
+          ? 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition bg-sky-500/15 text-sky-300 border border-sky-500/30'
+          : 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-slate-300 hover:bg-slate-800/70 hover:text-white border border-transparent';
+      });
+
+      document.querySelectorAll('.mob-nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        btn.className = active
+          ? 'mob-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-[11px] font-medium text-sky-400'
+          : 'mob-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-[11px] font-medium text-slate-400';
+      });
+
+      const meta = TAB_META[tabId];
+      document.getElementById('page-title').textContent = meta.title;
+      document.getElementById('page-subtitle').textContent = meta.sub;
+      document.getElementById('guided-tip').textContent = meta.tip;
+    }
+
+    // ---------- GUIDED MODE ----------
+    function renderGuidedMode() {
+      const banner = document.getElementById('guided-banner');
+      const explainer = document.getElementById('code-explainer-box');
+      const label = document.getElementById('guided-label');
+      if (state.guidedMode) {
+        banner.classList.remove('hidden');
+        explainer.classList.remove('hidden');
+        label.textContent = 'Guided Mode: ON';
+      } else {
+        banner.classList.add('hidden');
+        explainer.classList.add('hidden');
+        label.textContent = 'Guided Mode: OFF';
+      }
+      try { localStorage.setItem('nexusqa_guided', String(state.guidedMode)); } catch (e) {}
+    }
+
+    // ---------- AGENT PIPELINE ----------
+    function selectAgent(agentKey) {
+      state.activeAgent = agentKey;
+      document.querySelectorAll('.agent-card').forEach(c => {
+        const isSel = c.dataset.agent === agentKey;
+        c.className = isSel
+          ? 'agent-card text-left p-4 rounded-xl border border-sky-500/50 bg-sky-500/10 transition'
+          : 'agent-card text-left p-4 rounded-xl border border-slate-700/70 bg-slate-800/40 hover:border-slate-500 transition';
+      });
+      document.getElementById('agent-detail-box').innerHTML = AGENT_DETAILS[agentKey];
+    }
+
+    const CASE_TYPE_VARIANTS = {
+      negative: {
+        badge: 'Negative · 4 Steps',
+        explainer: 'Negative test: Intentionally submits invalid credentials or unauthorized payloads to confirm the app blocks access and shows a safe error state.',
+        steps: [
+          { step: 'Navigate to target URL & await ready state', locator: 'page.goto(url)', type: 'Navigation' },
+          { step: 'Enter locked/invalid credentials (locked_out_user)', locator: '[data-test="username"]', type: 'Negative Input' },
+          { step: 'Submit form and intercept error banner', locator: '[data-test="login-button"]', type: 'Action' },
+          { step: 'Assert access is denied with clear error text', locator: '[data-test="error"]', type: 'Negative Assert' }
+        ],
+        code: {
+          playwright: `test('Negative: locked out user is blocked', async ({ page }) => {\n  await page.goto('https://www.saucedemo.com');\n  await page.getByPlaceholder('Username').fill('locked_out_user');\n  await page.getByPlaceholder('Password').fill('secret_sauce');\n  await page.getByRole('button', { name: 'Login' }).click();\n  await expect(page.locator('[data-test="error"]')).toContainText('locked out');\n});`,
+          selenium_cs: `[Test]\npublic void Negative_LockedOutUser_ShowsError() {\n  Driver.Navigate().GoToUrl("https://www.saucedemo.com");\n  Driver.FindElement(By.CssSelector("[data-test='username']")).SendKeys("locked_out_user");\n  Driver.FindElement(By.CssSelector("[data-test='password']")).SendKeys("secret_sauce");\n  Driver.FindElement(By.CssSelector("[data-test='login-button']")).Click();\n  Assert.That(Driver.FindElement(By.CssSelector("[data-test='error']")).Text, Does.Contain("locked out"));\n}`,
+          selenium_py: `def test_negative_locked_out_user(driver):\n    driver.get("https://www.saucedemo.com")\n    driver.find_element(By.CSS_SELECTOR, "[data-test='username']").send_keys("locked_out_user")\n    driver.find_element(By.CSS_SELECTOR, "[data-test='password']").send_keys("secret_sauce")\n    driver.find_element(By.CSS_SELECTOR, "[data-test='login-button']").click()\n    assert "locked out" in driver.find_element(By.CSS_SELECTOR, "[data-test='error']").text`,
+          cypress: `it('Negative: blocks locked out user', () => {\n  cy.visit('https://www.saucedemo.com');\n  cy.get('[data-test="username"]').type('locked_out_user');\n  cy.get('[data-test="password"]').type('secret_sauce');\n  cy.get('[data-test="login-button"]').click();\n  cy.get('[data-test="error"]').should('contain.text', 'locked out');\n});`,
+          appium: `it('Negative: mobile locked out user error', async () => {\n  await browser.url('https://www.saucedemo.com');\n  await $('[data-test="username"]').setValue('locked_out_user');\n  await $('[data-test="login-button"]').click();\n  await expect($('[data-test="error"]')).toBeDisplayed();\n});`
+        }
+      },
+      boundary: {
+        badge: 'Boundary · 4 Steps',
+        explainer: 'Boundary test: Probes min/max character limits (0 chars, 256-char overflow) and special characters to prevent buffer/UI truncation bugs.',
+        steps: [
+          { step: 'Test lower boundary: empty string (0 chars)', locator: '[data-test="username"]', type: 'Min Boundary' },
+          { step: 'Test upper boundary: 256-char payload + Unicode', locator: '[data-test="username"]', type: 'Max Boundary' },
+          { step: 'Submit boundary payload without crashing UI', locator: '[data-test="login-button"]', type: 'Action' },
+          { step: 'Assert graceful validation & no 500 error', locator: '[data-test="error"]', type: 'Boundary Assert' }
+        ],
+        code: {
+          playwright: `test('Boundary: 256-char input handled gracefully', async ({ page }) => {\n  await page.goto('https://www.saucedemo.com');\n  const maxPayload = 'a'.repeat(256);\n  await page.getByPlaceholder('Username').fill(maxPayload);\n  await page.getByPlaceholder('Password').fill('x');\n  await page.getByRole('button', { name: 'Login' }).click();\n  await expect(page.locator('[data-test="error"]')).toBeVisible();\n});`,
+          selenium_cs: `[Test]\npublic void Boundary_MaxLengthInput_HandledGracefully() {\n  Driver.Navigate().GoToUrl("https://www.saucedemo.com");\n  Driver.FindElement(By.CssSelector("[data-test='username']")).SendKeys(new string('a', 256));\n  Driver.FindElement(By.CssSelector("[data-test='login-button']")).Click();\n  Assert.That(Driver.FindElement(By.CssSelector("[data-test='error']")).Displayed, Is.True);\n}`,
+          selenium_py: `def test_boundary_max_length(driver):\n    driver.get("https://www.saucedemo.com")\n    driver.find_element(By.CSS_SELECTOR, "[data-test='username']").send_keys("a" * 256)\n    driver.find_element(By.CSS_SELECTOR, "[data-test='login-button']").click()\n    assert driver.find_element(By.CSS_SELECTOR, "[data-test='error']").is_displayed()`,
+          cypress: `it('Boundary: handles 256-char input', () => {\n  cy.visit('https://www.saucedemo.com');\n  cy.get('[data-test="username"]').type('a'.repeat(256));\n  cy.get('[data-test="login-button"]').click();\n  cy.get('[data-test="error"]').should('be.visible');\n});`,
+          appium: `it('Boundary: mobile max-length input', async () => {\n  await browser.url('https://www.saucedemo.com');\n  await $('[data-test="username"]').setValue('a'.repeat(256));\n  await $('[data-test="login-button"]').click();\n  await expect($('[data-test="error"]')).toBeDisplayed();\n});`
+        }
+      },
+      validation: {
+        badge: 'Validation · 4 Steps',
+        explainer: 'Validation test: Verifies required-field enforcement, inline error icons, and aria-invalid accessibility attributes when fields are omitted.',
+        steps: [
+          { step: 'Leave required Username & Password blank', locator: '[data-test="username"]', type: 'Empty Check' },
+          { step: 'Trigger form submission', locator: '[data-test="login-button"]', type: 'Action' },
+          { step: 'Verify required-field message appears', locator: '[data-test="error"]', type: 'Validation' },
+          { step: 'Confirm error dismissal button works', locator: '.error-button', type: 'UI State' }
+        ],
+        code: {
+          playwright: `test('Validation: required fields & error dismiss', async ({ page }) => {\n  await page.goto('https://www.saucedemo.com');\n  await page.getByRole('button', { name: 'Login' }).click();\n  await expect(page.locator('[data-test="error"]')).toHaveText(/Username is required/);\n  await page.locator('.error-button').click();\n  await expect(page.locator('[data-test="error"]')).toBeHidden();\n});`,
+          selenium_cs: `[Test]\npublic void Validation_EmptyFields_RequiresUsername() {\n  Driver.Navigate().GoToUrl("https://www.saucedemo.com");\n  Driver.FindElement(By.CssSelector("[data-test='login-button']")).Click();\n  Assert.That(Driver.FindElement(By.CssSelector("[data-test='error']")).Text, Does.Contain("Username is required"));\n}`,
+          selenium_py: `def test_validation_required_fields(driver):\n    driver.get("https://www.saucedemo.com")\n    driver.find_element(By.CSS_SELECTOR, "[data-test='login-button']").click()\n    assert "Username is required" in driver.find_element(By.CSS_SELECTOR, "[data-test='error']").text`,
+          cypress: `it('Validation: enforces required fields', () => {\n  cy.visit('https://www.saucedemo.com');\n  cy.get('[data-test="login-button"]').click();\n  cy.get('[data-test="error"]').should('contain', 'Username is required');\n});`,
+          appium: `it('Validation: mobile required field check', async () => {\n  await browser.url('https://www.saucedemo.com');\n  await $('[data-test="login-button"]').click();\n  await expect($('[data-test="error"]')).toHaveTextContaining('Username is required');\n});`
+        }
+      }
+    };
+
+    const DEFECTS_DATA = [
+      { id: 'DEF-1042', title: 'POST /api/orders returns HTTP 500 on checkout', severity: 'Critical', category: 'Backend API', status: 'Open', expected: 'HTTP 201 with orderId', actual: 'HTTP 500 DB timeout after 3000ms', steps: '1. Add item -> 2. Click Place Order' },
+      { id: 'DEF-1043', title: 'Hydration race condition on #order-summary', severity: 'High', category: 'UI Timing', status: 'Triaged', expected: 'Summary renders before click', actual: 'Button clickable 180ms before state ready', steps: '1. Fast-click Checkout on 3G throttle' },
+      { id: 'DEF-1044', title: 'Promotional banner missing alt attribute', severity: 'Medium', category: 'WCAG 2.1 AA', status: 'Open', expected: 'Descriptive alt text present', actual: '<img> has empty alt attribute', steps: '1. Run Sentinel WCAG audit on /inventory' }
+    ];
+
+    function renderDefects() {
+      const list = document.getElementById('defects-list');
+      const items = state.defectFilter === 'all' ? DEFECTS_DATA : DEFECTS_DATA.filter(d => d.severity === state.defectFilter);
+      const sevColors = { Critical: 'bg-rose-500/20 text-rose-300 border-rose-500/30', High: 'bg-amber-500/20 text-amber-300 border-amber-500/30', Medium: 'bg-sky-500/20 text-sky-300 border-sky-500/30' };
+      list.innerHTML = items.map(d => `
+        <div class="p-4 rounded-xl bg-surface-950 border border-slate-800 space-y-2 flex flex-col justify-between">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-[11px] text-slate-400">${d.id} · ${d.category}</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${sevColors[d.severity] || 'bg-slate-800 text-slate-300'}">${d.severity}</span>
+            </div>
+            <div class="text-xs font-bold text-white">${d.title}</div>
+            <div class="text-[11px] text-slate-400"><strong>Expected:</strong> ${d.expected}</div>
+            <div class="text-[11px] text-rose-300"><strong>Actual:</strong> ${d.actual}</div>
+          </div>
+          <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between">
+            <span class="text-[11px] text-slate-400">${d.steps}</span>
+            <button data-defect-id="${d.id}" class="toggle-defect-status px-2 py-1 rounded-md text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-emerald-300">${d.status}</button>
+          </div>
+        </div>
+      `).join('');
+      document.querySelectorAll('.toggle-defect-status').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = DEFECTS_DATA.find(x => x.id === btn.dataset.defectId);
+          if (!item) return;
+          item.status = item.status === 'Open' ? 'Triaged' : (item.status === 'Triaged' ? 'Resolved' : 'Open');
+          renderDefects();
+          showToast(item.id + ' marked ' + item.status);
+        });
+      });
+    }
+
+    // ---------- NL-TO-TEST STUDIO ----------
+    function renderStudio() {
+      const preset = PRESETS[state.activePreset];
+      const isPositive = state.activeCaseType === 'positive';
+      const variant = isPositive ? null : CASE_TYPE_VARIANTS[state.activeCaseType];
+      const steps = isPositive ? preset.steps : variant.steps;
+      const code = isPositive ? preset.code[state.activeFramework] : variant.code[state.activeFramework];
+      const explainer = isPositive ? preset.explainer : variant.explainer;
+
+      const list = document.getElementById('planned-steps-list');
+      list.innerHTML = steps.map((s, idx) => `
+        <div class="p-3 rounded-xl bg-surface-950 border border-slate-800 flex items-start gap-3">
+          <span class="w-6 h-6 rounded-full bg-sky-500/20 text-sky-300 text-xs font-bold flex items-center justify-center shrink-0">${idx + 1}</span>
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-semibold text-white">${s.step}</div>
+            <div class="flex flex-wrap items-center gap-2 mt-1">
+              <code class="text-[11px] text-sky-300 bg-slate-900 px-1.5 py-0.5 rounded truncate max-w-full">${s.locator}</code>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">${s.type}</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+      document.getElementById('step-count-badge').textContent = isPositive ? (steps.length + ' Steps Ready') : variant.badge;
+      document.getElementById('code-output').textContent = code;
+      document.getElementById('code-explainer-text').textContent = explainer;
+    }
+
+    function applyPreset(key) {
+      state.activePreset = key;
+      const p = PRESETS[key];
+      document.getElementById('nl-prompt-input').value = p.prompt;
+      document.getElementById('target-url-input').value = p.url;
+      document.querySelectorAll('.preset-btn').forEach(b => {
+        const active = b.dataset.preset === key;
+        b.className = active
+          ? 'preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-sky-500/20 text-sky-300 border border-sky-500/30'
+          : 'preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700 hover:border-slate-500';
+      });
+      renderStudio();
+    }
+
+    function selectFramework(fw) {
+      state.activeFramework = fw;
+      document.querySelectorAll('.fw-tab').forEach(b => {
+        const active = b.dataset.fw === fw;
+        b.className = active
+          ? 'fw-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/30'
+          : 'fw-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white border border-slate-700';
+      });
+      renderStudio();
+    }
+
+    // ---------- SELF-HEALING LAB ----------
+    function renderHealing() {
+      const sc = HEAL_SCENARIOS[state.activeHealScenario];
+      document.getElementById('heal-status-pill').textContent = sc.status;
+      document.getElementById('heal-before-code').textContent = sc.before;
+      document.getElementById('heal-after-code').textContent = sc.after;
+      document.getElementById('heal-explanation').textContent = sc.explanation;
+      document.getElementById('heal-strategies-list').innerHTML = sc.strategies.map(st => `
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <span class="text-slate-200 font-medium">${st.name}</span>
+            <span class="font-mono font-bold ${st.score > 0 ? 'text-emerald-300' : 'text-rose-400'}">${st.score}%</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+            <div class="h-full ${st.color} transition-all duration-500" style="width: ${st.score}%"></div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ---------- LIVE RUNNER ----------
+    function initRunnerSteps() {
+      const container = document.getElementById('runner-steps-container');
+      const steps = [
+        '1. Launch browser & attach Network + Console listeners',
+        '2. Authenticate user & verify session cookie',
+        '3. Sort inventory & locate primary CTA',
+        '4. Submit order & validate API contract',
+        '5. Sentinel WCAG & screenshot verification'
+      ];
+      container.innerHTML = steps.map((s, i) => `
+        <div id="run-step-${i}" class="p-3 rounded-lg bg-slate-900/90 border border-slate-800 flex items-center justify-between text-xs">
+          <span class="text-slate-300">${s}</span>
+          <span class="run-badge px-2 py-0.5 rounded bg-slate-800 text-slate-400 font-mono">Pending</span>
+        </div>
+      `).join('');
+    }
+
+    function startSimulation() {
+      if (state.isRunning) return;
+      state.isRunning = true;
+      initRunnerSteps();
+      const mode = document.getElementById('runner-mode-select').value;
+      const consoleEl = document.getElementById('runner-console');
+      const rcaCard = document.getElementById('rca-card');
+      const rcaBadge = document.getElementById('rca-badge');
+      const rcaSummary = document.getElementById('rca-summary');
+      const rcaFixBtn = document.getElementById('rca-autofix-btn');
+      const vpBadge = document.getElementById('viewport-badge');
+      const svgLine1 = document.getElementById('svg-status-line1');
+      const svgLine2 = document.getElementById('svg-status-line2');
+
+      consoleEl.innerHTML = '';
+      rcaFixBtn.classList.add('hidden');
+      rcaBadge.textContent = 'Analyzing...';
+      rcaBadge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300';
+      rcaSummary.textContent = 'Sentinel Agent is monitoring network responses and DOM mutations...';
+      vpBadge.textContent = 'Running';
+
+      const appendLog = (msg) => {
+        const div = document.createElement('div');
+        div.textContent = msg;
+        consoleEl.appendChild(div);
+        consoleEl.scrollTop = consoleEl.scrollHeight;
+      };
+
+      const timeline = [
+        { idx: 0, delay: 300, status: 'PASS (142ms)', cls: 'bg-emerald-500/20 text-emerald-300', log: '[Playwright] Chromium 130 launched (1440x900). Network spy active.', vp: 'goto("/inventory")' },
+        { idx: 1, delay: 750, status: 'PASS (210ms)', cls: 'bg-emerald-500/20 text-emerald-300', log: '[Auth] standard_user signed in. Session token verified.', vp: 'Auth OK · Token Set' },
+        { idx: 2, delay: 1250, status: mode === 'happy' ? 'HEALED (480ms)' : 'PASS (190ms)', cls: mode === 'happy' ? 'bg-sky-500/20 text-sky-300' : 'bg-emerald-500/20 text-emerald-300', log: mode === 'happy' ? '[Healer] #add-btn drifted -> auto-healed via ARIA role (97% confidence).' : '[Locator] Primary CTA located.', vp: 'Click Add to Cart' },
+        { idx: 3, delay: 1850, status: mode === 'happy' ? 'PASS (165ms)' : 'FAIL (500ms)', cls: mode === 'happy' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300', log: mode === 'api_error' ? '[Error] POST /api/orders returned HTTP 500 Internal Server Error.' : (mode === 'timing' ? '[Error] Timeout waiting for hydration state on #order-summary.' : '[API] POST /api/orders -> 201 Created. Order #NX-8841 verified.'), vp: mode === 'happy' ? 'Order #NX-8841 Confirmed' : 'Assertion Interrupted' },
+        { idx: 4, delay: 2350, status: mode === 'happy' ? 'PASS (95ms)' : 'SKIPPED', cls: mode === 'happy' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-400', log: mode === 'happy' ? '[Sentinel] WCAG 2.1 AA passed. Suite complete.' : '[Sentinel] RCA generated. Review diagnosis card.', vp: mode === 'happy' ? 'All Checks Green' : 'RCA Ready' }
+      ];
+
+      timeline.forEach((item, n) => {
+        setTimeout(() => {
+          const row = document.getElementById('run-step-' + item.idx);
+          const badge = row.querySelector('.run-badge');
+          badge.textContent = item.status;
+          badge.className = 'run-badge px-2 py-0.5 rounded font-mono ' + item.cls;
+          appendLog(item.log);
+          svgLine1.textContent = 'Agent Focus: ' + item.vp;
+          svgLine2.textContent = 'Step ' + (item.idx + 1) + ' of 5 — ' + item.status;
+
+          if (n === timeline.length - 1) {
+            state.isRunning = false;
+            vpBadge.textContent = mode === 'happy' ? 'Passed' : 'Failed (RCA)';
+            if (mode === 'happy') {
+              rcaBadge.textContent = 'Healthy';
+              rcaBadge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300';
+              rcaSummary.textContent = 'Zero regressions. 1 drifted locator was automatically healed and patched in 480ms.';
+            } else if (mode === 'api_error') {
+              rcaBadge.textContent = 'Backend 500';
+              rcaBadge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300';
+              rcaSummary.textContent = 'RCA: UI locators are healthy, but POST /api/orders returned HTTP 500 (DB connection timeout). Filed as Backend Bug, not a flaky test.';
+              rcaFixBtn.classList.remove('hidden');
+            } else {
+              rcaBadge.textContent = 'Timing Race';
+              rcaBadge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300';
+              rcaSummary.textContent = 'RCA: React hydration completed 180ms after click. Sentinel recommends adding waitForLoadState("networkidle") + expect.toPass().';
+              rcaFixBtn.classList.remove('hidden');
+            }
+          }
+        }, item.delay);
+      });
+    }
+
+    // ---------- CHARTS ----------
+    function initCharts() {
+      const ctx1 = document.getElementById('trendChart').getContext('2d');
+      new Chart(ctx1, {
+        type: 'line',
+        data: {
+          labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+          datasets: [
+            { label: 'Passed', data: [195, 202, 198, 210, 215, 208, 220], borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.12)', fill: true, tension: 0.35 },
+            { label: 'Auto-Healed', data: [8, 5, 9, 4, 6, 3, 2], borderColor: '#38bdf8', backgroundColor: 'rgba(56,189,248,0.1)', fill: true, tension: 0.35 },
+            { label: 'Failed', data: [4, 3, 2, 2, 1, 1, 0], borderColor: '#f43f5e', tension: 0.35 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 11 } } } },
+          scales: {
+            x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.08)' } },
+            y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.08)' } }
+          }
+        }
+      });
+
+      const ctx2 = document.getElementById('coverageChart').getContext('2d');
+      new Chart(ctx2, {
+        type: 'bar',
+        data: {
+          labels: ['Playwright', 'Selenium C#', 'Selenium Py', 'Cypress', 'Appium'],
+          datasets: [{
+            label: 'Active Automated Tests',
+            data: [520, 380, 210, 195, 138],
+            backgroundColor: ['#38bdf8', '#818cf8', '#34d399', '#a78bfa', '#fbbf24'],
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: '#94a3b8' }, grid: { display: false } },
+            y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.08)' } }
+          }
+        }
+      });
+    }
+
+    // ---------- INIT & EVENTS ----------
+    document.addEventListener('DOMContentLoaded', () => {
+      // Navigation
+      document.querySelectorAll('.nav-btn, .mob-nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Guided Mode
+      document.getElementById('toggle-guided-mode').addEventListener('click', () => {
+        state.guidedMode = !state.guidedMode;
+        renderGuidedMode();
+      });
+
+      document.getElementById('quick-tour-btn').addEventListener('click', () => {
+        switchTab('studio');
+        showToast('Try clicking "Generate Test" or switching frameworks!');
+      });
+
+      // Agents
+      document.querySelectorAll('.agent-card').forEach(c => {
+        c.addEventListener('click', () => selectAgent(c.dataset.agent));
+      });
+
+      // Studio Presets & Frameworks
+      document.querySelectorAll('.preset-btn').forEach(b => {
+        b.addEventListener('click', () => applyPreset(b.dataset.preset));
+      });
+      document.querySelectorAll('.fw-tab').forEach(b => {
+        b.addEventListener('click', () => selectFramework(b.dataset.fw));
+      });
+      function buildDynamicFromCustomPrompt(promptText, urlText) {
+        const hasApi = /api|token|oauth|jwt|bearer/i.test(promptText);
+        const hasOtp = /otp|mfa|2fa|passcode|inbox|email/i.test(promptText);
+        const hasShadow = /shadow|lwc|lightning|web component|veeva|promomats|salesforce/i.test(promptText);
+        const hasUpload = /upload|dam|asset|pdf|file/i.test(promptText);
+
+        const stepsPos = [
+          {
+            step: hasApi ? 'Authenticate via REST API & inject Bearer token into storage' : 'Navigate to target URL & await DOM ready',
+            locator: hasApi ? 'POST /api/v1/auth/token' : 'goto(' + urlText + ')',
+            type: hasApi ? 'API Auth' : 'Navigation'
+          }
+        ];
+        if (hasOtp) {
+          stepsPos.push({ step: 'Poll test inbox API for 6-digit MFA OTP & populate field', locator: '[aria-label="OTP Code"]', type: 'OTP API' });
+        }
+        if (hasShadow) {
+          stepsPos.push({ step: 'Pierce encapsulated Shadow DOM / LWC host & fill metadata', locator: 'lightning-input >> input[name="title"]', type: 'Shadow DOM' });
+        }
+        if (hasUpload) {
+          stepsPos.push({ step: 'Upload digital asset & verify checksum / HTTP 201', locator: 'input[type="file"][data-test="asset-upload"]', type: 'File + API' });
+        }
+        stepsPos.push(
+          { step: 'Trigger primary workflow action & intercept API response', locator: 'role=button[name=/Submit|Approve|Save/i]', type: 'Action + Spy' },
+          { step: 'Assert status badge & audit trail confirmation', locator: '[data-testid="workflow-status"]', type: 'Assertion' }
+        );
+
+        const shortReq = promptText.slice(0, 85).replace(/[\r\n]+/g, ' ');
+        PRESETS.custom = {
+          prompt: promptText,
+          url: urlText,
+          steps: stepsPos,
+          explainer: 'Custom synthesized plan for ' + urlText + ': combines API-first auth, automated OTP extraction, Shadow DOM / LWC traversal, and resilient ARIA assertions across all 5 engines.',
+          code: {
+            playwright: [
+              "import { test, expect } from '@playwright/test';",
+              "",
+              "test('Custom Enterprise Flow', async ({ page, request }) => {",
+              "  // Goal: " + shortReq,
+              "  const auth = await request.post('" + urlText + "/api/auth/token', { data: { user: process.env.QA_USER } });",
+              "  const { access_token } = auth.ok() ? await auth.json() : { access_token: 'demo-jwt' };",
+              "  await page.addInitScript(t => localStorage.setItem('auth_token', t), access_token);",
+              "  await page.goto('" + urlText + "');",
+              "  await page.locator('lightning-input input, [data-testid=\"asset-title\"]').first().fill('PromoMats_Release_v4');",
+              "  await page.getByRole('button', { name: /submit|approve|verify|save/i }).first().click();",
+              "  await expect(page.locator('[data-testid=\"workflow-status\"]')).toHaveText(/Approved|Submitted/i);",
+              "});"
+            ].join('\n'),
+            selenium_cs: [
+              "using NUnit.Framework;",
+              "using OpenQA.Selenium;",
+              "using NexusQA.Engines;",
+              "",
+              "[TestFixture]",
+              "public class EnterpriseVaultTests : BaseTest {",
+              "  [Test]",
+              "  public async Task Verify_Custom_Enterprise_Workflow() {",
+              "    // Goal: " + shortReq,
+              "    await ApiAuthAndOtpHelper.LoginViaApiAsync(Driver, \"" + urlText + "\", \"" + urlText + "/api/auth/token\", User, Pass);",
+              "    var shadowInput = SelfHealingLocator.FindInShadowRoot(Driver, By.CssSelector(\"lightning-input\"), By.CssSelector(\"input\"));",
+              "    shadowInput.SendKeys(\"PromoMats_Release_v4\");",
+              "    SelfHealingLocator.FindWithHealing(Driver, By.CssSelector(\"[data-testid='submit-approval']\"), By.XPath(\"//button[contains(.,'Approve')]\")).Click();",
+              "    Assert.That(Driver.FindElement(By.CssSelector(\"[data-testid='workflow-status']\")).Text, Does.Contain(\"Approved\"));",
+              "  }",
+              "}"
+            ].join('\n'),
+            selenium_py: [
+              "def test_custom_enterprise_workflow(driver):",
+              "    # Goal: " + shortReq,
+              "    driver.get(\"" + urlText + "\")",
+              "    host = driver.find_element(By.CSS_SELECTOR, \"lightning-input\").shadow_root",
+              "    host.find_element(By.CSS_SELECTOR, \"input\").send_keys(\"PromoMats_Release_v4\")",
+              "    driver.find_element(By.CSS_SELECTOR, \"[data-testid='submit-approval']\").click()",
+              "    assert \"Approved\" in driver.find_element(By.CSS_SELECTOR, \"[data-testid='workflow-status']\").text"
+            ].join('\n'),
+            cypress: [
+              "describe('Custom Enterprise Workflow', () => {",
+              "  it('completes end-to-end flow', () => {",
+              "    cy.visit('" + urlText + "');",
+              "    cy.get('lightning-input').shadow().find('input').type('PromoMats_Release_v4');",
+              "    cy.contains('button', /Approve|Submit/i).click();",
+              "    cy.get('[data-testid=\"workflow-status\"]').should('contain.text', 'Approved');",
+              "  });",
+              "});"
+            ].join('\n'),
+            appium: [
+              "it('executes mobile handheld enterprise approval flow', async () => {",
+              "  await browser.url('" + urlText + "');",
+              "  const host = await $('lightning-input');",
+              "  await host.shadow$('input').setValue('PromoMats_Release_v4');",
+              "  await $('~submit-approval').click();",
+              "  await expect($('~workflow-status')).toHaveTextContaining('Approved');",
+              "});"
+            ].join('\n')
+          }
+        };
+        state.activePreset = 'custom';
+      }
+
+      document.getElementById('generate-test-btn').addEventListener('click', () => {
+        const customPrompt = document.getElementById('nl-prompt-input').value.trim();
+        const customUrl = document.getElementById('target-url-input').value.trim() || 'https://www.saucedemo.com';
+        if (!customPrompt) { showToast('Please enter a test objective first.'); return; }
+        buildDynamicFromCustomPrompt(customPrompt, customUrl);
+        renderStudio();
+        showToast('Synthesized custom steps & multi-framework code!');
+      });
+      document.getElementById('copy-code-btn').addEventListener('click', () => {
+        copyText(document.getElementById('code-output').textContent, 'Test code');
+      });
+      document.getElementById('download-code-btn').addEventListener('click', () => {
+        const extMap = { playwright: 'spec.ts', selenium_cs: 'Tests.cs', selenium_py: 'test_suite.py', cypress: 'cy.js', appium: 'mobile.spec.js' };
+        const blob = new Blob([document.getElementById('code-output').textContent], { type: 'text/plain' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `nexusqa_${state.activePreset}.${extMap[state.activeFramework]}`;
+        a.click();
+        showToast('Downloaded ' + a.download);
+      });
+
+      // Self-Healing Lab
+      document.querySelectorAll('.heal-scenario-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          state.activeHealScenario = b.dataset.heal;
+          document.querySelectorAll('.heal-scenario-btn').forEach(x => {
+            x.className = x.dataset.heal === state.activeHealScenario
+              ? 'heal-scenario-btn text-left p-3 rounded-xl border border-sky-500/50 bg-sky-500/10 text-xs'
+              : 'heal-scenario-btn text-left p-3 rounded-xl border border-slate-700 bg-slate-800/40 text-xs hover:border-slate-500';
+          });
+          renderHealing();
+        });
+      });
+      document.getElementById('run-heal-btn').addEventListener('click', () => {
+        renderHealing();
+        showToast('Locator healed & POM diff updated!');
+      });
+
+      // Live Runner
+      document.getElementById('start-run-btn').addEventListener('click', startSimulation);
+      document.getElementById('rca-autofix-btn').addEventListener('click', () => {
+        document.getElementById('runner-mode-select').value = 'happy';
+        startSimulation();
+        showToast('Auto-fix applied! Re-running suite...');
+      });
+
+      // CI/CD
+      document.querySelectorAll('.ci-tab').forEach(b => {
+        b.addEventListener('click', () => {
+          state.activeCi = b.dataset.ci;
+          document.querySelectorAll('.ci-tab').forEach(x => {
+            x.className = x.dataset.ci === state.activeCi
+              ? 'ci-tab px-2.5 py-1 rounded-lg text-xs font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/30'
+              : 'ci-tab px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700';
+          });
+          document.getElementById('ci-yaml-output').textContent = CI_YAMLS[state.activeCi];
+        });
+      });
+      document.getElementById('copy-ci-btn').addEventListener('click', () => {
+        copyText(document.getElementById('ci-yaml-output').textContent, 'CI/CD YAML');
+      });
+
+      // Deploy Modal
+      const modal = document.getElementById('deploy-modal');
+      document.getElementById('open-deploy-modal').addEventListener('click', () => { modal.classList.remove('hidden'); modal.classList.add('flex'); });
+      document.getElementById('close-deploy-modal').addEventListener('click', () => { modal.classList.add('hidden'); modal.classList.remove('flex'); });
+      document.getElementById('modal-ok-btn').addEventListener('click', () => { modal.classList.add('hidden'); modal.classList.remove('flex'); });
+
+      // Case Type (Positive, Negative, Boundary, Validation)
+      document.querySelectorAll('.casetype-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          state.activeCaseType = b.dataset.casetype;
+          document.querySelectorAll('.casetype-btn').forEach(x => {
+            x.className = x.dataset.casetype === state.activeCaseType
+              ? 'casetype-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+              : 'casetype-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:border-slate-500';
+          });
+          renderStudio();
+        });
+      });
+
+      // Defects Report filters & exports
+      document.querySelectorAll('.sev-filter-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          state.defectFilter = b.dataset.sev;
+          document.querySelectorAll('.sev-filter-btn').forEach(x => {
+            x.className = x.dataset.sev === state.defectFilter
+              ? 'sev-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/30'
+              : 'sev-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700';
+          });
+          renderDefects();
+        });
+      });
+      document.getElementById('export-defects-json').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(DEFECTS_DATA, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'nexusqa_defects_report.json';
+        a.click();
+        showToast('Exported nexusqa_defects_report.json');
+      });
+      document.getElementById('copy-defects-md').addEventListener('click', () => {
+        const md = DEFECTS_DATA.map(d => `- **[${d.id}] (${d.severity}) ${d.title}**\n  - Expected: ${d.expected}\n  - Actual: ${d.actual}\n  - Status: ${d.status}`).join('\n');
+        copyText(md, 'Jira Markdown');
+      });
+
+      // Initial renders
+      renderDefects();
+      renderGuidedMode();
+      selectAgent('planner');
+      renderStudio();
+      renderHealing();
+      initRunnerSteps();
+      document.getElementById('ci-yaml-output').textContent = CI_YAMLS.github;
+      initCharts();
+    });
+  </script>
+  <script>if("serviceWorker"in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));}</script>
+</body>
+</html>
